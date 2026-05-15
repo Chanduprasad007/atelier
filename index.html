@@ -26,13 +26,14 @@
     }
 
     html {
-      scroll-behavior: smooth;
+      scroll-behavior: auto;
       background: var(--color-obsidian);
     }
 
     body {
       min-height: 100vh;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
       color: var(--color-ivory);
       font-family: var(--body);
       background:
@@ -97,6 +98,7 @@
       width: 100vw;
       height: 100vh;
       pointer-events: none;
+      transform: translateZ(0);
     }
 
     .showroom-backdrop {
@@ -216,6 +218,7 @@
       width: 100%;
       min-height: 100vh;
       pointer-events: none;
+      contain: layout paint;
     }
 
     .scroll-section > * {
@@ -915,9 +918,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script src="performance.js"></script>
   <script>
     // === THREE.JS SCENE ===
+    const perf = window.SpaceBagsPerformance || {};
     const canvas = document.getElementById("scene-canvas");
     const isMobile = window.matchMedia("(max-width: 767px)").matches;
     let bagGroup;
@@ -941,24 +945,25 @@
 
     function createLeatherTexture() {
       const textureCanvas = document.createElement("canvas");
-      textureCanvas.width = 256;
-      textureCanvas.height = 256;
+      const textureSize = perf.textureSize || 128;
+      textureCanvas.width = textureSize;
+      textureCanvas.height = textureSize;
       const ctx = textureCanvas.getContext("2d");
       ctx.fillStyle = "#7a5a16";
-      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillRect(0, 0, textureSize, textureSize);
 
-      for (let i = 0; i < 7000; i++) {
+      for (let i = 0; i < (perf.grainParticles || 2200); i++) {
         const shade = Math.floor(110 + Math.random() * 90);
         ctx.fillStyle = `rgba(${shade}, ${shade - 18}, ${shade - 52}, ${Math.random() * 0.08})`;
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 1.2, 1.2);
+        ctx.fillRect(Math.random() * textureSize, Math.random() * textureSize, 1.1, 1.1);
       }
 
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 20; i++) {
         ctx.strokeStyle = `rgba(255, 238, 198, ${Math.random() * 0.045})`;
         ctx.lineWidth = Math.random() * 1.2 + 0.2;
         ctx.beginPath();
-        ctx.moveTo(Math.random() * 256, Math.random() * 256);
-        ctx.bezierCurveTo(Math.random() * 256, Math.random() * 256, Math.random() * 256, Math.random() * 256, Math.random() * 256, Math.random() * 256);
+        ctx.moveTo(Math.random() * textureSize, Math.random() * textureSize);
+        ctx.bezierCurveTo(Math.random() * textureSize, Math.random() * textureSize, Math.random() * textureSize, Math.random() * textureSize, Math.random() * textureSize, Math.random() * textureSize);
         ctx.stroke();
       }
 
@@ -988,7 +993,7 @@
         bevelEnabled: true,
         bevelThickness: 0.05,
         bevelSize: 0.045,
-        bevelSegments: 8
+        bevelSegments: 4
       });
       geometry.center();
       return new THREE.Mesh(geometry, material);
@@ -1009,7 +1014,7 @@
         bevelEnabled: true,
         bevelThickness: 0.018,
         bevelSize: 0.022,
-        bevelSegments: 5
+        bevelSegments: 3
       });
       geometry.center();
       return new THREE.Mesh(geometry, material);
@@ -1027,7 +1032,7 @@
         new THREE.Vector3(width * 0.34, height * 0.72, z - 0.06),
         new THREE.Vector3(width / 2, 0, z)
       ]);
-      return new THREE.Mesh(new THREE.TubeGeometry(curve, 80, radius, 16, false), material);
+      return new THREE.Mesh(new THREE.TubeGeometry(curve, perf.handleSegments || 42, radius, perf.radialSegments || 10, false), material);
     }
 
     function createDisplayBlock(width, height, depth, material) {
@@ -1211,7 +1216,7 @@
         new THREE.Vector3(0.46, 1.02, 0.18),
         new THREE.Vector3(0.6, 0.47, 0.25)
       ]);
-      const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 80, 0.045, 16, false), edgeMaterial);
+      const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, perf.handleSegments || 42, 0.045, perf.radialSegments || 10, false), edgeMaterial);
       group.add(handle);
 
       [-0.52, 0.52].forEach((x) => {
@@ -1269,7 +1274,7 @@
       rightBlock.position.set(1.28, -0.82, -0.04);
       collection.add(rightBlock);
 
-      const velvet = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.96, 0.06, 72), velvetMaterial);
+      const velvet = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.96, 0.06, 48), velvetMaterial);
       velvet.position.set(0.02, -0.9, 0.46);
       velvet.scale.set(1.35, 1, 0.42);
       velvet.receiveShadow = true;
@@ -1277,8 +1282,8 @@
 
       collection.traverse((child) => {
         if (child.isMesh) {
-          child.castShadow = true;
-          child.receiveShadow = true;
+          child.castShadow = !!perf.shadows;
+          child.receiveShadow = !!perf.shadows;
         }
       });
 
@@ -1293,10 +1298,15 @@
       camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
       camera.position.set(0, 0.05, 5.1);
 
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: false,
+        powerPreference: "high-performance"
+      });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, perf.maxPixelRatio || 1.25));
+      renderer.shadowMap.enabled = !!perf.shadows;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       bagGroup = new THREE.Group();
@@ -1309,7 +1319,7 @@
 
       directionalLight = new THREE.DirectionalLight(0xFFD580, 1.2);
       directionalLight.position.set(3, 4, 2);
-      directionalLight.castShadow = true;
+      directionalLight.castShadow = !!perf.shadows;
       scene.add(directionalLight);
 
       pointLight = new THREE.PointLight(0xD4A5A0, 0.8, 8);
@@ -1326,7 +1336,7 @@
         new THREE.MeshStandardMaterial({ color: 0x080808, roughness: 0.36, metalness: 0.18 })
       );
       pedestal.position.y = -0.86;
-      pedestal.receiveShadow = true;
+      pedestal.receiveShadow = !!perf.shadows;
       scene.add(pedestal);
 
       window.addEventListener("resize", () => {
@@ -1346,14 +1356,15 @@
       const delta = Math.min((now - lastFrameTime) / 16.67, 2);
       lastFrameTime = now;
 
-      bagModel.rotation.y += 0.00065 * delta;
+      bagModel.rotation.y += (perf.idleRotation || 0.00042) * delta;
       bagModel.position.y = Math.sin(now * 0.0012) * 0.025;
-      bagGroup.rotation.y += (scrollState.yRotation - bagGroup.rotation.y) * 0.075;
-      bagGroup.rotation.x += (scrollState.xRotation - bagGroup.rotation.x) * 0.075;
-      bagGroup.position.y += (scrollState.yPosition - bagGroup.position.y) * 0.075;
-      bagGroup.position.x += (scrollState.xPosition - bagGroup.position.x) * 0.075;
-      bagGroup.position.z += (scrollState.zPosition - bagGroup.position.z) * 0.075;
-      const currentScale = bagGroup.scale.x + (scrollState.scale - bagGroup.scale.x) * 0.075;
+      const damping = perf.damping || 0.16;
+      bagGroup.rotation.y += (scrollState.yRotation - bagGroup.rotation.y) * damping;
+      bagGroup.rotation.x += (scrollState.xRotation - bagGroup.rotation.x) * damping;
+      bagGroup.position.y += (scrollState.yPosition - bagGroup.position.y) * damping;
+      bagGroup.position.x += (scrollState.xPosition - bagGroup.position.x) * damping;
+      bagGroup.position.z += (scrollState.zPosition - bagGroup.position.z) * damping;
+      const currentScale = bagGroup.scale.x + (scrollState.scale - bagGroup.scale.x) * damping;
       bagGroup.scale.setScalar(currentScale);
       renderer.render(scene, camera);
     }
@@ -1362,19 +1373,8 @@
 
     // === GSAP SCROLL ===
     gsap.registerPlugin(ScrollTrigger);
-
-    const lenis = window.Lenis ? new Lenis({
-      duration: 0.72,
-      easing: (t) => 1 - Math.pow(1 - t, 3),
-      smoothWheel: true,
-      wheelMultiplier: 1.08,
-      touchMultiplier: 1.25
-    }) : null;
-    if (lenis) {
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
-      gsap.ticker.lagSmoothing(0);
-    }
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    gsap.ticker.lagSmoothing(500, 33);
 
     gsap.to(".site-nav", { opacity: 1, duration: 1, delay: 0.5, ease: "power2.out" });
     gsap.to(".hero-title .word", {
@@ -1389,7 +1389,7 @@
 
     if (!isMobile) {
       const sceneTimeline = gsap.timeline({
-        scrollTrigger: { trigger: "#scroll-container", start: "top top", end: "bottom bottom", scrub: 1.05 }
+        scrollTrigger: { trigger: "#scroll-container", start: "top top", end: "bottom bottom", scrub: perf.sceneScrub || 0.28 }
       });
       sceneTimeline
         .to(scrollState, { scale: 1.2, yRotation: Math.PI / 2, ease: "sine.inOut", duration: 0.25 }, 0)
@@ -1400,27 +1400,27 @@
         .to(scrollState, { yPosition: 1.25, xPosition: 2.15, zPosition: -0.35, scale: 0.46, ease: "sine.inOut", duration: 0.25 }, 0.75);
 
       gsap.timeline({
-        scrollTrigger: { trigger: ".story", start: "top 76%", end: "center 42%", scrub: 1 }
+        scrollTrigger: { trigger: ".story", start: "top 76%", end: "center 42%", scrub: perf.contentScrub || 0.25 }
       })
       .to(".story-panel", { x: 0, opacity: 1, ease: "power2.out" });
 
       gsap.timeline({
-        scrollTrigger: { trigger: ".features", start: "top 72%", end: "center 42%", scrub: 1 }
+        scrollTrigger: { trigger: ".features", start: "top 72%", end: "center 42%", scrub: perf.contentScrub || 0.25 }
       })
       .to(".feature-card", { x: 0, opacity: 1, stagger: 0.15, ease: "power2.out" });
 
       gsap.timeline({
-        scrollTrigger: { trigger: ".collection", start: "top 70%", end: "center 42%", scrub: 1 }
+        scrollTrigger: { trigger: ".collection", start: "top 70%", end: "center 42%", scrub: perf.contentScrub || 0.25 }
       })
       .to(".swatch-wrap", { y: 0, opacity: 1, stagger: 0.12, ease: "power2.out" });
 
       gsap.timeline({
-        scrollTrigger: { trigger: ".collection", start: "top 62%", end: "center 36%", scrub: 1 }
+        scrollTrigger: { trigger: ".collection", start: "top 62%", end: "center 36%", scrub: perf.contentScrub || 0.25 }
       })
       .to(".collection-card", { y: 0, opacity: 1, stagger: 0.08, ease: "power2.out" });
 
       gsap.timeline({
-        scrollTrigger: { trigger: ".cta", start: "top 72%", end: "center 50%", scrub: 1 }
+        scrollTrigger: { trigger: ".cta", start: "top 72%", end: "center 50%", scrub: perf.contentScrub || 0.25 }
       })
       .to(".cta-block", { scale: 1, opacity: 1, ease: "power2.out" })
       .to(".service-row", { y: 0, opacity: 1, ease: "power2.out" }, 0.25);
