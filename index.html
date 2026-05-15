@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATELIER — Luxury Handbags</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0A0A'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='serif' fill='%23C9A96E'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-obsidian: #0A0A0A;
+      --color-ivory: #F5F0E8;
+      --color-gold: #C9A96E;
+      --color-blush: #D4A5A0;
+      --color-muted: rgba(245, 240, 232, 0.68);
+      --display: "Cormorant Garamond", serif;
+      --body: "DM Sans", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--color-obsidian);
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--color-ivory);
+      font-family: var(--body);
+      background:
+        radial-gradient(circle at 16% 18%, rgba(201, 169, 110, 0.16), transparent 28vw),
+        radial-gradient(circle at 86% 72%, rgba(212, 165, 160, 0.12), transparent 24vw),
+        linear-gradient(135deg, #050505 0%, #0A0A0A 44%, #150f0a 100%);
+      cursor: none;
+    }
+
+    body::after {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0.2;
+      content: "";
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23grain)' opacity='0.55'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    a,
+    button,
+    .swatch {
+      cursor: none;
+    }
+
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+    }
+
+    .cursor-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--color-gold);
+      box-shadow: 0 0 18px rgba(201, 169, 110, 0.9);
+    }
+
+    .cursor-ring {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(201, 169, 110, 0.72);
+      transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cursor-ring.is-hover {
+      width: 54px;
+      height: 54px;
+      border-color: rgba(245, 240, 232, 0.78);
+    }
+
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+    }
+
+    .mobile-product {
+      display: none;
+    }
+
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 5vw;
+      border-bottom: 1px solid rgba(201, 169, 110, 0.1);
+      background: rgba(10, 10, 10, 0.22);
+      opacity: 0;
+      backdrop-filter: blur(18px);
+    }
+
+    .wordmark {
+      color: var(--color-gold);
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 6px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      position: relative;
+      color: var(--color-ivory);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-links a::after {
+      position: absolute;
+      right: 0;
+      bottom: -7px;
+      left: 0;
+      height: 1px;
+      transform: scaleX(0);
+      transform-origin: right;
+      background: var(--color-gold);
+      content: "";
+      transition: transform 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    #scroll-container {
+      position: relative;
+      z-index: 2;
+      height: 500vh;
+    }
+
+    .scroll-section {
+      position: absolute;
+      width: 100%;
+      min-height: 100vh;
+      pointer-events: none;
+    }
+
+    .scroll-section > * {
+      pointer-events: auto;
+    }
+
+    .hero {
+      top: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .hero-content {
+      width: min(1120px, 90vw);
+      transform: translateY(-2vh);
+    }
+
+    .hero-kicker,
+    .hero-subtext {
+      color: var(--color-gold);
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    .hero-kicker {
+      margin-bottom: 18px;
+      color: rgba(201, 169, 110, 0.72);
+      font-size: 12px;
+    }
+
+    .hero-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0 0.22em;
+      color: var(--color-ivory);
+      font-family: var(--display);
+      font-size: clamp(4.8rem, 9vw, 96px);
+      font-style: italic;
+      font-weight: 500;
+      line-height: 0.9;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      text-shadow: 0 16px 52px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-title .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(60px);
+    }
+
+    .hero-subtext {
+      margin-top: 24px;
+    }
+
+    .scroll-indicator {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      z-index: 6;
+      display: grid;
+      width: 30px;
+      height: 44px;
+      place-items: center;
+      transform: translateX(-50%);
+      opacity: 0.8;
+    }
+
+    .scroll-indicator::before {
+      width: 16px;
+      height: 16px;
+      border-right: 1px solid var(--color-gold);
+      border-bottom: 1px solid var(--color-gold);
+      content: "";
+      transform: rotate(45deg);
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(-6px) rotate(45deg); opacity: 0.35; }
+      50% { transform: translateY(8px) rotate(45deg); opacity: 1; }
+    }
+
+    .story {
+      top: 100vh;
+      display: flex;
+      align-items: center;
+      padding-left: 8vw;
+    }
+
+    .story-panel {
+      width: min(430px, 84vw);
+      opacity: 0;
+      transform: translateX(-90px);
+    }
+
+    .gold-line {
+      width: 2px;
+      height: 120px;
+      margin-bottom: 32px;
+      background: linear-gradient(var(--color-gold), rgba(201, 169, 110, 0));
+    }
+
+    .section-title {
+      color: var(--color-ivory);
+      font-family: var(--display);
+      font-size: clamp(3.2rem, 6vw, 72px);
+      font-weight: 500;
+      line-height: 0.92;
+      text-transform: uppercase;
+    }
+
+    .story-copy {
+      margin-top: 24px;
+      color: rgba(245, 240, 232, 0.72);
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .features {
+      top: 200vh;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8vw;
+    }
+
+    .feature-stack {
+      display: grid;
+      width: min(390px, 84vw);
+      gap: 16px;
+    }
+
+    .feature-card {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 18px;
+      align-items: center;
+      min-height: 98px;
+      padding: 20px;
+      border: 1px solid rgba(201, 169, 110, 0.3);
+      background: rgba(255, 255, 255, 0.04);
+      opacity: 0;
+      transform: translateX(90px);
+      backdrop-filter: blur(12px);
+    }
+
+    .feature-card svg {
+      width: 42px;
+      height: 42px;
+      color: var(--color-gold);
+      stroke-width: 1.4;
+    }
+
+    .feature-card h3 {
+      color: var(--color-ivory);
+      font-family: var(--display);
+      font-size: 28px;
+      font-weight: 500;
+    }
+
+    .feature-card p {
+      margin-top: 4px;
+      color: rgba(245, 240, 232, 0.62);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .collection {
+      top: 300vh;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 0 5vw;
+      text-align: center;
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 26px;
+      margin-top: 52px;
+    }
+
+    .swatch-wrap {
+      opacity: 0;
+      transform: translateY(60px);
+    }
+
+    .swatch {
+      width: 68px;
+      height: 68px;
+      border: 1px solid rgba(245, 240, 232, 0.32);
+      border-radius: 50%;
+      background: var(--swatch);
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.16), 0 10px 30px rgba(0, 0, 0, 0.34);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .swatch:hover,
+    .swatch.is-active {
+      transform: translateY(-5px) scale(1.04);
+      border-color: var(--color-gold);
+    }
+
+    .swatch-label {
+      display: block;
+      margin-top: 12px;
+      color: rgba(245, 240, 232, 0.78);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .cta {
+      top: 400vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .cta::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(10, 10, 10, 0.02), rgba(10, 10, 10, 0.82)),
+        radial-gradient(circle at 72% 28%, rgba(201, 169, 110, 0.18), transparent 34vw);
+      content: "";
+    }
+
+    .cta-block {
+      width: min(560px, 88vw);
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    .price {
+      color: var(--color-gold);
+      font-family: var(--display);
+      font-size: 48px;
+      font-weight: 500;
+    }
+
+    .product-name {
+      margin-top: 8px;
+      color: var(--color-ivory);
+      font-family: var(--display);
+      font-size: 32px;
+      font-weight: 500;
+    }
+
+    .cta-button {
+      margin-top: 34px;
+      padding: 16px 34px;
+      border: 1px solid var(--color-gold);
+      border-radius: 999px;
+      color: var(--color-gold);
+      font: 700 12px/1 var(--body);
+      letter-spacing: 0.2em;
+      background: transparent;
+      transition: color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .cta-button:hover {
+      color: #12100d;
+      background: var(--color-gold);
+      box-shadow: 0 0 38px rgba(201, 169, 110, 0.35);
+    }
+
+    .cta-note {
+      margin-top: 18px;
+      color: rgba(245, 240, 232, 0.54);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .site-footer {
+      position: absolute;
+      bottom: 22px;
+      left: 0;
+      width: 100%;
+      color: rgba(245, 240, 232, 0.44);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    @media (max-width: 767px) {
+      body {
+        cursor: auto;
+        background:
+          radial-gradient(circle at 50% 16%, rgba(201, 169, 110, 0.18), transparent 60vw),
+          linear-gradient(155deg, #050505, #100c0a 68%, #1b1110);
+      }
+
+      body::after {
+        opacity: 0.16;
+      }
+
+      a,
+      button,
+      .swatch {
+        cursor: pointer;
+      }
+
+      .cursor-dot,
+      .cursor-ring,
+      #scene-canvas {
+        display: none;
+      }
+
+      .mobile-product {
+        position: fixed;
+        top: 17vh;
+        left: 50%;
+        z-index: 1;
+        display: block;
+        width: min(74vw, 310px);
+        aspect-ratio: 1.12;
+        transform: translateX(-50%);
+        border-radius: 22px 22px 32px 32px;
+        background:
+          radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.24), transparent 24%),
+          linear-gradient(145deg, #18130f, #8b6914 48%, #2a1e10);
+        box-shadow: inset 0 0 0 1px rgba(201, 169, 110, 0.28), inset 0 -26px 40px rgba(0, 0, 0, 0.42), 0 42px 70px rgba(0, 0, 0, 0.62);
+      }
+
+      .mobile-product::before {
+        position: absolute;
+        top: -34%;
+        left: 50%;
+        width: 48%;
+        height: 48%;
+        transform: translateX(-50%);
+        border: 10px solid #18130f;
+        border-bottom: 0;
+        border-radius: 999px 999px 0 0;
+        box-shadow: inset 0 0 0 2px rgba(201, 169, 110, 0.45);
+        content: "";
+      }
+
+      .mobile-product::after {
+        position: absolute;
+        top: 42%;
+        left: 50%;
+        width: 36px;
+        height: 36px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: var(--color-gold);
+        box-shadow: 0 0 0 10px rgba(201, 169, 110, 0.16);
+        content: "";
+      }
+
+      .site-nav {
+        padding: 20px 22px;
+      }
+
+      .wordmark {
+        font-size: 20px;
+        letter-spacing: 5px;
+      }
+
+      .nav-links {
+        gap: 14px;
+      }
+
+      .nav-links a {
+        font-size: 11px;
+      }
+
+      #scroll-container {
+        height: auto;
+      }
+
+      .scroll-section {
+        position: relative;
+        top: auto;
+        min-height: 100vh;
+        padding: 34vh 24px 70px;
+      }
+
+      .hero {
+        min-height: 100vh;
+        padding-top: 44vh;
+      }
+
+      .hero-title {
+        font-size: clamp(3.8rem, 17vw, 5.2rem);
+      }
+
+      .hero-subtext {
+        font-size: 13px;
+      }
+
+      .story,
+      .features {
+        display: block;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      .story-panel,
+      .feature-card,
+      .swatch-wrap,
+      .cta-block {
+        opacity: 1;
+        transform: none;
+      }
+
+      .feature-stack,
+      .story-panel {
+        width: 100%;
+      }
+
+      .collection {
+        padding-top: 42vh;
+      }
+
+      .swatches {
+        gap: 18px;
+      }
+
+      .swatch {
+        width: 58px;
+        height: 58px;
+      }
+
+      .cta {
+        min-height: 86vh;
+      }
+
+      .site-footer {
+        position: relative;
+        bottom: auto;
+        padding: 24px 0 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+  <div class="mobile-product" aria-hidden="true"></div>
+
+  <nav class="site-nav" aria-label="Primary navigation">
+    <a class="wordmark" href="#top">ATELIER</a>
+    <div class="nav-links">
+      <a href="#collection">Collection</a>
+      <a href="#craft">Craft</a>
+      <a href="#about">About</a>
+      <a href="#shop">Shop</a>
+    </div>
+  </nav>
+
+  <main id="scroll-container">
+    <section class="scroll-section hero" id="top">
+      <div class="hero-content">
+        <p class="hero-kicker">Space Bags</p>
+        <h1 class="hero-title" aria-label="Carry the Extraordinary">
+          <span class="word">Carry</span>
+          <span class="word">the</span>
+          <span class="word">Extraordinary</span>
+        </h1>
+        <p class="hero-subtext">Handcrafted leather. Timeless form.</p>
+      </div>
+      <div class="scroll-indicator" aria-hidden="true"></div>
+    </section>
+
+    <section class="scroll-section story" id="craft">
+      <div class="story-panel">
+        <div class="gold-line" aria-hidden="true"></div>
+        <h2 class="section-title">Born From Craft</h2>
+        <p class="story-copy">
+          Each silhouette is shaped by artisans who read leather by touch, choosing hides for their grain, tension, and quiet glow. Edges are painted by hand, linings are cut with architectural precision, and every clasp is polished until it catches light like jewelry.
+        </p>
+      </div>
+    </section>
+
+    <section class="scroll-section features" id="about">
+      <div class="feature-stack">
+        <article class="feature-card">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M9 31c7-14 19-21 30-21-1 14-8 25-23 30" />
+            <path d="M14 35c6-7 13-12 23-17" />
+          </svg>
+          <div>
+            <h3>Full-grain leather</h3>
+            <p>Selected for texture and depth</p>
+          </div>
+        </article>
+        <article class="feature-card">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M10 38 37 11" />
+            <path d="M33 8h7v7" />
+            <path d="M13 29c5 1 6 6 4 11" />
+            <path d="M20 22c5 1 6 6 4 11" />
+          </svg>
+          <div>
+            <h3>Hand-stitched lining</h3>
+            <p>Finished with measured tension</p>
+          </div>
+        </article>
+        <article class="feature-card">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="24" cy="24" r="13" />
+            <path d="M24 11v26M11 24h26" />
+            <circle cx="24" cy="24" r="4" fill="currentColor" stroke="none" />
+          </svg>
+          <div>
+            <h3>Antique brass hardware</h3>
+            <p>Warm, weighted, and enduring</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="scroll-section collection" id="collection">
+      <h2 class="section-title">Choose Your Signature</h2>
+      <div class="swatches" aria-label="Handbag color options">
+        <div class="swatch-wrap">
+          <button class="swatch" type="button" style="--swatch: #8B4E22" data-color="#8B4E22" aria-label="Cognac"></button>
+          <span class="swatch-label">Cognac</span>
+        </div>
+        <div class="swatch-wrap">
+          <button class="swatch is-active" type="button" style="--swatch: #111111" data-color="#111111" aria-label="Noir"></button>
+          <span class="swatch-label">Noir</span>
+        </div>
+        <div class="swatch-wrap">
+          <button class="swatch" type="button" style="--swatch: #E8DDC9" data-color="#E8DDC9" aria-label="Ivory"></button>
+          <span class="swatch-label">Ivory</span>
+        </div>
+        <div class="swatch-wrap">
+          <button class="swatch" type="button" style="--swatch: #1E3A2C" data-color="#1E3A2C" aria-label="Forest"></button>
+          <span class="swatch-label">Forest</span>
+        </div>
+        <div class="swatch-wrap">
+          <button class="swatch" type="button" style="--swatch: #A77682" data-color="#A77682" aria-label="Mauve"></button>
+          <span class="swatch-label">Mauve</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="scroll-section cta" id="shop">
+      <div class="cta-block">
+        <p class="price">$1,290</p>
+        <h2 class="product-name">The Noir Atelier Tote</h2>
+        <button class="cta-button" type="button">ADD TO COLLECTION</button>
+        <p class="cta-note">Free shipping · Authenticity guaranteed · 30-day returns</p>
+      </div>
+      <footer class="site-footer">© 2025 ATELIER. All rights reserved.</footer>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script>
+    // === THREE.JS SCENE ===
+    const canvas = document.getElementById("scene-canvas");
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    let bagGroup;
+    let bagModel;
+    let leatherMaterial;
+    let directionalLight;
+    let pointLight;
+    let renderer;
+    let camera;
+    let scene;
+    let lastFrameTime = performance.now();
+
+    const scrollState = {
+      scale: 0.8,
+      yRotation: 0,
+      xRotation: 0,
+      yPosition: 0,
+      xPosition: 0,
+      zPosition: 0
+    };
+
+    function createLeatherTexture() {
+      const textureCanvas = document.createElement("canvas");
+      textureCanvas.width = 256;
+      textureCanvas.height = 256;
+      const ctx = textureCanvas.getContext("2d");
+      ctx.fillStyle = "#7a5a16";
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let i = 0; i < 7000; i++) {
+        const shade = Math.floor(110 + Math.random() * 90);
+        ctx.fillStyle = `rgba(${shade}, ${shade - 18}, ${shade - 52}, ${Math.random() * 0.08})`;
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 1.2, 1.2);
+      }
+
+      for (let i = 0; i < 42; i++) {
+        ctx.strokeStyle = `rgba(255, 238, 198, ${Math.random() * 0.045})`;
+        ctx.lineWidth = Math.random() * 1.2 + 0.2;
+        ctx.beginPath();
+        ctx.moveTo(Math.random() * 256, Math.random() * 256);
+        ctx.bezierCurveTo(Math.random() * 256, Math.random() * 256, Math.random() * 256, Math.random() * 256, Math.random() * 256, Math.random() * 256);
+        ctx.stroke();
+      }
+
+      const texture = new THREE.CanvasTexture(textureCanvas);
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(2, 2);
+      return texture;
+    }
+
+    function roundedBox(width, height, depth, radius, material) {
+      const shape = new THREE.Shape();
+      const x = -width / 2;
+      const y = -height / 2;
+      shape.moveTo(x + radius, y);
+      shape.lineTo(x + width - radius, y);
+      shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+      shape.lineTo(x + width, y + height - radius);
+      shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      shape.lineTo(x + radius, y + height);
+      shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+      shape.lineTo(x, y + radius);
+      shape.quadraticCurveTo(x, y, x + radius, y);
+
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.05,
+        bevelSize: 0.045,
+        bevelSegments: 8
+      });
+      geometry.center();
+      return new THREE.Mesh(geometry, material);
+    }
+
+    function flapMesh(material) {
+      const shape = new THREE.Shape();
+      shape.moveTo(-0.84, 0.32);
+      shape.lineTo(0.84, 0.32);
+      shape.lineTo(0.78, -0.05);
+      shape.lineTo(0.08, -0.36);
+      shape.quadraticCurveTo(0, -0.39, -0.08, -0.36);
+      shape.lineTo(-0.78, -0.05);
+      shape.lineTo(-0.84, 0.32);
+
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.075,
+        bevelEnabled: true,
+        bevelThickness: 0.018,
+        bevelSize: 0.022,
+        bevelSegments: 5
+      });
+      geometry.center();
+      return new THREE.Mesh(geometry, material);
+    }
+
+    function stitchDash(width, material) {
+      return new THREE.Mesh(new THREE.BoxGeometry(width, 0.012, 0.012), material);
+    }
+
+    function createBag() {
+      const leatherTexture = createLeatherTexture();
+      leatherMaterial = new THREE.MeshStandardMaterial({
+        color: 0x111111,
+        roughness: 0.52,
+        metalness: 0.32,
+        bumpMap: leatherTexture,
+        bumpScale: 0.045
+      });
+
+      const edgeMaterial = new THREE.MeshStandardMaterial({
+        color: 0x1b1510,
+        roughness: 0.58,
+        metalness: 0.25
+      });
+
+      const goldMaterial = new THREE.MeshStandardMaterial({
+        color: 0xC9A96E,
+        roughness: 0.28,
+        metalness: 0.88
+      });
+
+      const group = new THREE.Group();
+      const body = roundedBox(1.82, 1.18, 0.62, 0.14, leatherMaterial);
+      body.position.y = -0.18;
+      body.scale.set(1, 0.98, 1);
+      group.add(body);
+
+      const topLid = roundedBox(1.92, 0.18, 0.68, 0.08, leatherMaterial);
+      topLid.position.set(0, 0.46, 0);
+      topLid.scale.set(1, 0.9, 1);
+      group.add(topLid);
+
+      const flap = flapMesh(leatherMaterial);
+      flap.position.set(0, 0.11, 0.365);
+      flap.rotation.x = -0.06;
+      group.add(flap);
+
+      const leftGusset = roundedBox(0.2, 1.04, 0.66, 0.07, edgeMaterial);
+      leftGusset.position.set(-0.96, -0.2, 0);
+      leftGusset.rotation.z = -0.08;
+      group.add(leftGusset);
+
+      const rightGusset = roundedBox(0.2, 1.04, 0.66, 0.07, edgeMaterial);
+      rightGusset.position.set(0.96, -0.2, 0);
+      rightGusset.rotation.z = 0.08;
+      group.add(rightGusset);
+
+      const topStitch = stitchDash(1.48, edgeMaterial);
+      topStitch.position.set(0, 0.26, 0.425);
+      group.add(topStitch);
+
+      const leftFlapStitch = stitchDash(0.78, edgeMaterial);
+      leftFlapStitch.position.set(-0.38, -0.16, 0.43);
+      leftFlapStitch.rotation.z = -0.38;
+      group.add(leftFlapStitch);
+
+      const rightFlapStitch = stitchDash(0.78, edgeMaterial);
+      rightFlapStitch.position.set(0.38, -0.16, 0.43);
+      rightFlapStitch.rotation.z = 0.38;
+      group.add(rightFlapStitch);
+
+      const bottomPiping = new THREE.Mesh(
+        new THREE.TorusGeometry(0.82, 0.018, 10, 120, Math.PI),
+        edgeMaterial
+      );
+      bottomPiping.position.set(0, -0.74, 0.08);
+      bottomPiping.rotation.set(Math.PI, 0, 0);
+      bottomPiping.scale.y = 0.18;
+      group.add(bottomPiping);
+
+      const handleCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.6, 0.47, 0.25),
+        new THREE.Vector3(-0.46, 1.02, 0.18),
+        new THREE.Vector3(0, 1.24, 0.12),
+        new THREE.Vector3(0.46, 1.02, 0.18),
+        new THREE.Vector3(0.6, 0.47, 0.25)
+      ]);
+      const handle = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 80, 0.045, 16, false), edgeMaterial);
+      group.add(handle);
+
+      [-0.52, 0.52].forEach((x) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.014, 12, 36), goldMaterial);
+        ring.position.set(x, 0.48, 0.34);
+        ring.rotation.x = Math.PI / 2;
+        group.add(ring);
+
+        const tab = roundedBox(0.14, 0.26, 0.06, 0.025, leatherMaterial);
+        tab.position.set(x, 0.33, 0.36);
+        group.add(tab);
+      });
+
+      const claspRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 18, 64), goldMaterial);
+      claspRing.position.set(0, -0.05, 0.47);
+      claspRing.scale.set(0.82, 1.12, 0.22);
+      group.add(claspRing);
+
+      const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 32, 32), goldMaterial);
+      clasp.position.set(0, -0.05, 0.51);
+      clasp.scale.set(1, 1, 0.35);
+      group.add(clasp);
+
+      const claspBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.052), goldMaterial);
+      claspBar.position.set(0, -0.2, 0.515);
+      group.add(claspBar);
+
+      const sideHardware = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.82, 0.035), goldMaterial);
+      sideHardware.position.set(0.99, -0.2, 0.32);
+      group.add(sideHardware);
+
+      group.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+
+      group.rotation.y = -0.36;
+      return group;
+    }
+
+    function initThree() {
+      if (isMobile || !window.THREE) return;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0.05, 5.1);
+
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      bagGroup = new THREE.Group();
+      bagModel = createBag();
+      bagGroup.add(bagModel);
+      scene.add(bagGroup);
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+      scene.add(ambientLight);
+
+      directionalLight = new THREE.DirectionalLight(0xFFD580, 1.2);
+      directionalLight.position.set(3, 4, 2);
+      directionalLight.castShadow = true;
+      scene.add(directionalLight);
+
+      pointLight = new THREE.PointLight(0xD4A5A0, 0.8, 8);
+      pointLight.position.set(-3, -2, 2);
+      scene.add(pointLight);
+
+      const fillLight = new THREE.RectAreaLight(0xffffff, 2, 5, 4);
+      fillLight.position.set(0, 0.6, 3);
+      fillLight.lookAt(0, 0, 0);
+      scene.add(fillLight);
+
+      const pedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.45, 1.7, 0.14, 96),
+        new THREE.MeshStandardMaterial({ color: 0x080808, roughness: 0.36, metalness: 0.18 })
+      );
+      pedestal.position.y = -0.86;
+      pedestal.receiveShadow = true;
+      scene.add(pedestal);
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      animateScene();
+    }
+
+    function animateScene() {
+      requestAnimationFrame(animateScene);
+      if (!bagGroup || !renderer || !scene || !camera) return;
+
+      const now = performance.now();
+      const delta = Math.min((now - lastFrameTime) / 16.67, 2);
+      lastFrameTime = now;
+
+      bagModel.rotation.y += 0.00065 * delta;
+      bagModel.position.y = Math.sin(now * 0.0012) * 0.025;
+      bagGroup.rotation.y += (scrollState.yRotation - bagGroup.rotation.y) * 0.075;
+      bagGroup.rotation.x += (scrollState.xRotation - bagGroup.rotation.x) * 0.075;
+      bagGroup.position.y += (scrollState.yPosition - bagGroup.position.y) * 0.075;
+      bagGroup.position.x += (scrollState.xPosition - bagGroup.position.x) * 0.075;
+      bagGroup.position.z += (scrollState.zPosition - bagGroup.position.z) * 0.075;
+      const currentScale = bagGroup.scale.x + (scrollState.scale - bagGroup.scale.x) * 0.075;
+      bagGroup.scale.setScalar(currentScale);
+      renderer.render(scene, camera);
+    }
+
+    initThree();
+
+    // === GSAP SCROLL ===
+    gsap.registerPlugin(ScrollTrigger);
+
+    const lenis = window.Lenis ? new Lenis({
+      duration: 1.65,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.72,
+      touchMultiplier: 1.1
+    }) : null;
+    if (lenis) {
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    gsap.to(".site-nav", { opacity: 1, duration: 1, delay: 0.5, ease: "power2.out" });
+    gsap.to(".hero-title .word", {
+      y: 0,
+      opacity: 1,
+      duration: 1.1,
+      stagger: 0.16,
+      ease: "power3.out",
+      delay: 0.15
+    });
+    gsap.from(".hero-subtext", { y: 18, opacity: 0, duration: 1, delay: 0.8, ease: "power2.out" });
+
+    if (!isMobile) {
+      const sceneTimeline = gsap.timeline({
+        scrollTrigger: { trigger: "#scroll-container", start: "top top", end: "bottom bottom", scrub: 2.4 }
+      });
+      sceneTimeline
+        .to(scrollState, { scale: 1.2, yRotation: Math.PI / 2, ease: "sine.inOut", duration: 0.25 }, 0)
+        .to(scrollState, { xRotation: Math.PI / 6, xPosition: 0.9, ease: "sine.inOut", duration: 0.25 }, 0.2)
+        .to(directionalLight.color, { r: 0.55, g: 0.68, b: 1, ease: "sine.inOut", duration: 0.28 }, 0.2)
+        .to(scrollState, { yRotation: Math.PI * 2.5, scale: 1, xPosition: -0.9, xRotation: 0, ease: "sine.inOut", duration: 0.25 }, 0.48)
+        .to(pointLight, { intensity: 1.25, ease: "sine.inOut", duration: 0.25 }, 0.48)
+        .to(scrollState, { yPosition: 1.25, xPosition: 2.15, zPosition: -0.35, scale: 0.46, ease: "sine.inOut", duration: 0.25 }, 0.75);
+
+      gsap.timeline({
+        scrollTrigger: { trigger: ".story", start: "top 76%", end: "center 42%", scrub: 1 }
+      })
+      .to(".story-panel", { x: 0, opacity: 1, ease: "power2.out" });
+
+      gsap.timeline({
+        scrollTrigger: { trigger: ".features", start: "top 72%", end: "center 42%", scrub: 1 }
+      })
+      .to(".feature-card", { x: 0, opacity: 1, stagger: 0.15, ease: "power2.out" });
+
+      gsap.timeline({
+        scrollTrigger: { trigger: ".collection", start: "top 70%", end: "center 42%", scrub: 1 }
+      })
+      .to(".swatch-wrap", { y: 0, opacity: 1, stagger: 0.12, ease: "power2.out" });
+
+      gsap.timeline({
+        scrollTrigger: { trigger: ".cta", start: "top 72%", end: "center 50%", scrub: 1 }
+      })
+      .to(".cta-block", { scale: 1, opacity: 1, ease: "power2.out" });
+
+      gsap.to(".scroll-indicator", {
+        opacity: 0,
+        scrollTrigger: { trigger: "#scroll-container", start: "4% top", end: "11% top", scrub: true }
+      });
+    }
+
+    // === UI INTERACTIONS ===
+    const cursorDot = document.querySelector(".cursor-dot");
+    const cursorRing = document.querySelector(".cursor-ring");
+    let cursorX = window.innerWidth / 2;
+    let cursorY = window.innerHeight / 2;
+    let ringX = cursorX;
+    let ringY = cursorY;
+
+    window.addEventListener("mousemove", (event) => {
+      cursorX = event.clientX;
+      cursorY = event.clientY;
+      cursorDot.style.transform = `translate(${cursorX}px, ${cursorY}px) translate(-50%, -50%)`;
+    });
+
+    function animateCursor() {
+      ringX += (cursorX - ringX) * 0.16;
+      ringY += (cursorY - ringY) * 0.16;
+      cursorRing.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll("a, button, .swatch").forEach((item) => {
+      item.addEventListener("mouseenter", () => cursorRing.classList.add("is-hover"));
+      item.addEventListener("mouseleave", () => cursorRing.classList.remove("is-hover"));
+    });
+
+    document.querySelectorAll(".swatch").forEach((swatch) => {
+      swatch.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((item) => item.classList.remove("is-active"));
+        swatch.classList.add("is-active");
+        if (leatherMaterial) {
+          gsap.to(leatherMaterial.color, {
+            r: new THREE.Color(swatch.dataset.color).r,
+            g: new THREE.Color(swatch.dataset.color).g,
+            b: new THREE.Color(swatch.dataset.color).b,
+            duration: 0.6,
+            ease: "power2.out"
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
