@@ -99,6 +99,50 @@
       pointer-events: none;
     }
 
+    .showroom-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.72;
+      background:
+        linear-gradient(90deg, transparent 0 8%, rgba(201, 169, 110, 0.08) 8.1%, transparent 8.3% 72%, rgba(201, 169, 110, 0.12) 72.1%, transparent 72.35%),
+        linear-gradient(180deg, transparent 0 70%, rgba(201, 169, 110, 0.08) 70.1%, transparent 70.3%);
+    }
+
+    .showroom-backdrop::before,
+    .showroom-backdrop::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+    }
+
+    .showroom-backdrop::before {
+      right: 8vw;
+      top: 11vh;
+      width: min(22vw, 260px);
+      height: 78vh;
+      border-right: 1px solid rgba(201, 169, 110, 0.24);
+      border-left: 1px solid rgba(201, 169, 110, 0.14);
+      background:
+        linear-gradient(90deg, transparent 22%, rgba(201, 169, 110, 0.16) 22.4%, transparent 23% 50%, rgba(201, 169, 110, 0.12) 50.3%, transparent 50.8%),
+        radial-gradient(circle at 80% 16%, rgba(255, 213, 128, 0.2), transparent 20%);
+      filter: blur(0.1px);
+    }
+
+    .showroom-backdrop::after {
+      left: 6vw;
+      bottom: 0;
+      width: min(36vw, 480px);
+      height: 28vh;
+      background:
+        linear-gradient(135deg, rgba(201, 169, 110, 0.2), transparent 1px),
+        linear-gradient(45deg, rgba(245, 240, 232, 0.08), transparent 1px),
+        linear-gradient(180deg, rgba(24, 21, 18, 0.8), rgba(6, 6, 6, 0.96));
+      background-size: 100% 100%, 100% 100%, 100% 100%;
+      box-shadow: inset 0 1px rgba(245, 240, 232, 0.08), 0 -28px 80px rgba(0, 0, 0, 0.46);
+    }
+
     .mobile-product {
       display: none;
     }
@@ -231,6 +275,17 @@
       margin-top: 24px;
     }
 
+    .hero-meta {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-top: 34px;
+      color: rgba(245, 240, 232, 0.64);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
     .scroll-indicator {
       position: fixed;
       bottom: 32px;
@@ -293,6 +348,23 @@
       color: rgba(245, 240, 232, 0.72);
       font-size: 15px;
       line-height: 1.9;
+    }
+
+    .atelier-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .atelier-specs span {
+      border-top: 1px solid rgba(201, 169, 110, 0.28);
+      padding-top: 12px;
+      color: rgba(245, 240, 232, 0.58);
+      font-size: 11px;
+      line-height: 1.5;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
     }
 
     .features {
@@ -392,6 +464,44 @@
       text-transform: uppercase;
     }
 
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(128px, 1fr));
+      gap: 12px;
+      width: min(920px, 92vw);
+      margin-top: 44px;
+    }
+
+    .collection-card {
+      min-height: 116px;
+      padding: 15px;
+      border: 1px solid rgba(201, 169, 110, 0.22);
+      background: rgba(255, 255, 255, 0.035);
+      opacity: 0;
+      text-align: left;
+      transform: translateY(34px);
+      backdrop-filter: blur(10px);
+    }
+
+    .collection-card strong {
+      display: block;
+      color: var(--color-ivory);
+      font-family: var(--display);
+      font-size: 21px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .collection-card span {
+      display: block;
+      margin-top: 10px;
+      color: rgba(245, 240, 232, 0.58);
+      font-size: 10px;
+      line-height: 1.6;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
     .cta {
       top: 400vh;
       display: grid;
@@ -456,6 +566,26 @@
       text-transform: uppercase;
     }
 
+    .service-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: min(760px, 90vw);
+      margin: 44px auto 0;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .service-row div {
+      border-top: 1px solid rgba(201, 169, 110, 0.28);
+      padding-top: 16px;
+      color: rgba(245, 240, 232, 0.6);
+      font-size: 11px;
+      line-height: 1.6;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
     .site-footer {
       position: absolute;
       bottom: 22px;
@@ -487,7 +617,8 @@
 
       .cursor-dot,
       .cursor-ring,
-      #scene-canvas {
+      #scene-canvas,
+      .showroom-backdrop {
         display: none;
       }
 
@@ -585,7 +716,9 @@
       .story-panel,
       .feature-card,
       .swatch-wrap,
-      .cta-block {
+      .collection-card,
+      .cta-block,
+      .service-row {
         opacity: 1;
         transform: none;
       }
@@ -601,6 +734,12 @@
 
       .swatches {
         gap: 18px;
+      }
+
+      .collection-grid,
+      .service-row,
+      .atelier-specs {
+        grid-template-columns: 1fr;
       }
 
       .swatch {
@@ -624,6 +763,7 @@
   <div class="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-ring" aria-hidden="true"></div>
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
+  <div class="showroom-backdrop" aria-hidden="true"></div>
   <div class="mobile-product" aria-hidden="true"></div>
 
   <nav class="site-nav" aria-label="Primary navigation">
@@ -646,6 +786,11 @@
           <span class="word">Extraordinary</span>
         </h1>
         <p class="hero-subtext">Handcrafted leather. Timeless form.</p>
+        <div class="hero-meta" aria-label="Collection highlights">
+          <span>Top Handle</span>
+          <span>Mini Satchel</span>
+          <span>Evening Clutch</span>
+        </div>
       </div>
       <div class="scroll-indicator" aria-hidden="true"></div>
     </section>
@@ -657,6 +802,11 @@
         <p class="story-copy">
           Each silhouette is shaped by artisans who read leather by touch, choosing hides for their grain, tension, and quiet glow. Edges are painted by hand, linings are cut with architectural precision, and every clasp is polished until it catches light like jewelry.
         </p>
+        <div class="atelier-specs">
+          <span>Italian calfskin</span>
+          <span>Suede-lined interior</span>
+          <span>Brass lock hardware</span>
+        </div>
       </div>
     </section>
 
@@ -722,6 +872,28 @@
           <span class="swatch-label">Mauve</span>
         </div>
       </div>
+      <div class="collection-grid">
+        <article class="collection-card">
+          <strong>Noir Opera</strong>
+          <span>Structured top-handle with signature lock</span>
+        </article>
+        <article class="collection-card">
+          <strong>Rouge Mini</strong>
+          <span>Compact satchel for evening essentials</span>
+        </article>
+        <article class="collection-card">
+          <strong>Aurora Pleat</strong>
+          <span>Champagne clutch with fan-fold detailing</span>
+        </article>
+        <article class="collection-card">
+          <strong>Atelier Tote</strong>
+          <span>Day bag with architectural side gussets</span>
+        </article>
+        <article class="collection-card">
+          <strong>Soft Shoulder</strong>
+          <span>Quiet-luxury profile with polished hardware</span>
+        </article>
+      </div>
     </section>
 
     <section class="scroll-section cta" id="shop">
@@ -730,6 +902,11 @@
         <h2 class="product-name">The Noir Atelier Tote</h2>
         <button class="cta-button" type="button">ADD TO COLLECTION</button>
         <p class="cta-note">Free shipping · Authenticity guaranteed · 30-day returns</p>
+        <div class="service-row">
+          <div>Complimentary monogramming</div>
+          <div>White-glove delivery</div>
+          <div>Lifetime atelier care</div>
+        </div>
       </div>
       <footer class="site-footer">© 2025 ATELIER. All rights reserved.</footer>
     </section>
@@ -842,6 +1019,92 @@
       return new THREE.Mesh(new THREE.BoxGeometry(width, 0.012, 0.012), material);
     }
 
+    function createHandle(width, height, z, radius, material) {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-width / 2, 0, z),
+        new THREE.Vector3(-width * 0.34, height * 0.72, z - 0.06),
+        new THREE.Vector3(0, height, z - 0.1),
+        new THREE.Vector3(width * 0.34, height * 0.72, z - 0.06),
+        new THREE.Vector3(width / 2, 0, z)
+      ]);
+      return new THREE.Mesh(new THREE.TubeGeometry(curve, 80, radius, 16, false), material);
+    }
+
+    function createDisplayBlock(width, height, depth, material) {
+      const block = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+      block.receiveShadow = true;
+      return block;
+    }
+
+    function createMiniTopHandle(leather, edge, gold) {
+      const mini = new THREE.Group();
+      const body = roundedBox(1.2, 0.78, 0.44, 0.1, leather);
+      body.position.y = -0.05;
+      mini.add(body);
+
+      const flap = flapMesh(leather);
+      flap.scale.set(0.67, 0.58, 0.8);
+      flap.position.set(0, 0.04, 0.255);
+      mini.add(flap);
+
+      const handle = createHandle(0.72, 0.62, 0.18, 0.032, edge);
+      handle.position.y = 0.36;
+      mini.add(handle);
+
+      [-0.36, 0.36].forEach((x) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.01, 10, 28), gold);
+        ring.position.set(x, 0.37, 0.27);
+        ring.rotation.x = Math.PI / 2;
+        mini.add(ring);
+      });
+
+      const claspPlate = roundedBox(0.24, 0.26, 0.045, 0.035, gold);
+      claspPlate.position.set(0, -0.11, 0.3);
+      mini.add(claspPlate);
+
+      const claspDot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 24, 24), edge);
+      claspDot.position.set(0, -0.13, 0.33);
+      mini.add(claspDot);
+
+      [-0.63, 0.63].forEach((x) => {
+        const side = roundedBox(0.12, 0.72, 0.46, 0.045, edge);
+        side.position.set(x, -0.06, 0);
+        side.rotation.z = x < 0 ? -0.11 : 0.11;
+        mini.add(side);
+      });
+
+      return mini;
+    }
+
+    function createPleatedClutch(leather, edge, gold) {
+      const clutch = new THREE.Group();
+      const body = roundedBox(1.55, 0.68, 0.34, 0.13, leather);
+      body.position.y = -0.05;
+      clutch.add(body);
+
+      const centerBand = roundedBox(0.22, 0.74, 0.045, 0.025, gold);
+      centerBand.position.set(0, 0, 0.215);
+      clutch.add(centerBand);
+
+      for (let i = -4; i <= 4; i++) {
+        if (i === 0) continue;
+        const pleat = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.76, 0.022), edge);
+        pleat.position.set(i * 0.13, -0.02, 0.23);
+        pleat.rotation.z = -i * 0.18;
+        clutch.add(pleat);
+      }
+
+      const rimTop = stitchDash(1.42, edge);
+      rimTop.position.set(0, 0.31, 0.235);
+      clutch.add(rimTop);
+
+      const rimBottom = stitchDash(1.36, edge);
+      rimBottom.position.set(0, -0.38, 0.22);
+      clutch.add(rimBottom);
+
+      return clutch;
+    }
+
     function createBag() {
       const leatherTexture = createLeatherTexture();
       leatherMaterial = new THREE.MeshStandardMaterial({
@@ -862,6 +1125,34 @@
         color: 0xC9A96E,
         roughness: 0.28,
         metalness: 0.88
+      });
+
+      const burgundyMaterial = new THREE.MeshStandardMaterial({
+        color: 0x4A1113,
+        roughness: 0.48,
+        metalness: 0.22,
+        bumpMap: leatherTexture,
+        bumpScale: 0.035
+      });
+
+      const champagneMaterial = new THREE.MeshStandardMaterial({
+        color: 0xB78A58,
+        roughness: 0.38,
+        metalness: 0.52,
+        bumpMap: leatherTexture,
+        bumpScale: 0.025
+      });
+
+      const marbleMaterial = new THREE.MeshStandardMaterial({
+        color: 0x11100e,
+        roughness: 0.42,
+        metalness: 0.16
+      });
+
+      const velvetMaterial = new THREE.MeshStandardMaterial({
+        color: 0x050505,
+        roughness: 0.92,
+        metalness: 0.03
       });
 
       const group = new THREE.Group();
@@ -952,15 +1243,47 @@
       sideHardware.position.set(0.99, -0.2, 0.32);
       group.add(sideHardware);
 
-      group.traverse((child) => {
+      const collection = new THREE.Group();
+      group.position.set(-1.06, 0.12, 0.02);
+      group.scale.setScalar(0.82);
+      group.rotation.y = -0.22;
+      collection.add(group);
+
+      const miniBag = createMiniTopHandle(burgundyMaterial, edgeMaterial, goldMaterial);
+      miniBag.position.set(0.02, -0.48, 0.48);
+      miniBag.scale.setScalar(0.58);
+      miniBag.rotation.y = 0.08;
+      collection.add(miniBag);
+
+      const clutch = createPleatedClutch(champagneMaterial, goldMaterial, goldMaterial);
+      clutch.position.set(1.28, -0.18, -0.02);
+      clutch.scale.setScalar(0.68);
+      clutch.rotation.y = -0.18;
+      collection.add(clutch);
+
+      const leftBlock = createDisplayBlock(1.95, 0.36, 1.05, marbleMaterial);
+      leftBlock.position.set(-1.08, -1.08, -0.04);
+      collection.add(leftBlock);
+
+      const rightBlock = createDisplayBlock(1.52, 0.42, 0.95, marbleMaterial);
+      rightBlock.position.set(1.28, -0.82, -0.04);
+      collection.add(rightBlock);
+
+      const velvet = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.96, 0.06, 72), velvetMaterial);
+      velvet.position.set(0.02, -0.9, 0.46);
+      velvet.scale.set(1.35, 1, 0.42);
+      velvet.receiveShadow = true;
+      collection.add(velvet);
+
+      collection.traverse((child) => {
         if (child.isMesh) {
           child.castShadow = true;
           child.receiveShadow = true;
         }
       });
 
-      group.rotation.y = -0.36;
-      return group;
+      collection.rotation.y = -0.08;
+      return collection;
     }
 
     function initThree() {
@@ -1041,11 +1364,11 @@
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = window.Lenis ? new Lenis({
-      duration: 1.65,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 0.72,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
       smoothWheel: true,
-      wheelMultiplier: 0.72,
-      touchMultiplier: 1.1
+      wheelMultiplier: 1.08,
+      touchMultiplier: 1.25
     }) : null;
     if (lenis) {
       lenis.on("scroll", ScrollTrigger.update);
@@ -1066,7 +1389,7 @@
 
     if (!isMobile) {
       const sceneTimeline = gsap.timeline({
-        scrollTrigger: { trigger: "#scroll-container", start: "top top", end: "bottom bottom", scrub: 2.4 }
+        scrollTrigger: { trigger: "#scroll-container", start: "top top", end: "bottom bottom", scrub: 1.05 }
       });
       sceneTimeline
         .to(scrollState, { scale: 1.2, yRotation: Math.PI / 2, ease: "sine.inOut", duration: 0.25 }, 0)
@@ -1092,9 +1415,15 @@
       .to(".swatch-wrap", { y: 0, opacity: 1, stagger: 0.12, ease: "power2.out" });
 
       gsap.timeline({
+        scrollTrigger: { trigger: ".collection", start: "top 62%", end: "center 36%", scrub: 1 }
+      })
+      .to(".collection-card", { y: 0, opacity: 1, stagger: 0.08, ease: "power2.out" });
+
+      gsap.timeline({
         scrollTrigger: { trigger: ".cta", start: "top 72%", end: "center 50%", scrub: 1 }
       })
-      .to(".cta-block", { scale: 1, opacity: 1, ease: "power2.out" });
+      .to(".cta-block", { scale: 1, opacity: 1, ease: "power2.out" })
+      .to(".service-row", { y: 0, opacity: 1, ease: "power2.out" }, 0.25);
 
       gsap.to(".scroll-indicator", {
         opacity: 0,
